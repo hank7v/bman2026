@@ -39,7 +39,7 @@ disp(F);
 %
 for m=1:DIM
     for n=1:DIM
-        % the outer integral in dt'
+        % the outer integral in dtprime
         for i=1:NI
             if i==1
                 % contribution from for the first interval contains only

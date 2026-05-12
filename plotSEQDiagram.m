@@ -19,20 +19,29 @@ for i=1:NI+1
 end
 
 
-figure
-
+figure('Units','normal','Position',[.02 .55 .35 .40])
 for m=1:3
     subplot(3,1,m)
     hold on
     plot(eval(ett(1)):10:eval(ett(NI+1)),zeros(1,eval(ett(NI+1)/10+1)),'k')
     for i=1:NI
-        f=symfun(eval(GxFig(i,m)),tpp);
-        plot(eval(ett(i)):10:eval(ett(i+1)),f(0:10:eval(ett(i+1))-eval(ett(i))))
+        tvals = 0:10:eval(ett(i+1))-eval(ett(i));
+        expr = GxFig(i,m);
+        remaining = symvar(expr);
+        remaining = remaining(~arrayfun(@(v) strcmp(char(v),'tp'), remaining));
+        for si=1:length(remaining)
+            vname = char(remaining(si));
+            if exist(vname,'var')
+                expr = subs(expr, remaining(si), eval(vname));
+            end
+        end
+        f = matlabFunction(expr, 'Vars', tp);
+        plot(eval(ett(i)):10:eval(ett(i+1)), f(tvals))
         pause(0.1)
     end
 end
 
-figure
+figure('Units','normal','Position',[.40 .55 .35 .40])
 myt=eval(ett(1)):10:eval(ett(NI+1));
 myq=zeros(3,length(myt));
 for m=1:3
@@ -71,7 +80,9 @@ for m=1:3
         startingIndex=endingIndex;
     end
 end
-figure
+
+%{
+    figure('Units','normal','Position',[.2 .1 .75 .85])
 myqd=sqrt(diff(myq,2).^2);
 myq_COLOR=myqd/max(myqd);
 for i=1:length(myq)
@@ -80,12 +91,12 @@ for i=1:length(myq)
   pause(0.01);
 end
 
-figure
+figure('Units','normal','Position',[.2 .1 .75 .85])
 plot3(myq(1,i),myq(2,i),myq(3,i))
+%}
 
 
-
-figure
+figure('Units','normal','Position',[.02 .05 .75 .45])
 for m=1:3
     for n=1:3
         subplot(3,3,(m-1)*3+n)
@@ -94,7 +105,7 @@ for m=1:3
         myt=eval(ett(1)):10:eval(ett(NI+1));
         myb=zeros(1,length(myt));
         startingIndex=1;
-        % the outer integral in dt'
+        % the outer integral in dtprime
         for i=1:NI
             if i==1
                 % contribution from for the first interval contains only

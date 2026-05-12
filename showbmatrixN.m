@@ -23,7 +23,7 @@ if notevaluable==0
     for i=1:DIM
         for j=1:DIM
             %set(BMATRIX{i,j},'string',char(subs(b(i,j))))
-            set(BMATRIX{i,j},'string',num2str(eval(subs(b(i,j))),'%0.0f'))
+            set(BMATRIX{i,j},'string',num2str(double(subs(b(i,j))),'%0.0f'))
         end
     end
 else
